@@ -1,0 +1,40 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="project-form container mt-4">
+  <h2 style="color:#000"><b>New Carbon Project</b></h2>
+  <div class="form-group">
+    <label for="project_name">Project Name</label>
+    <input type="text" id="project_name" class="form-control" placeholder="e.g. Rainforest Rehab" />
+  </div>
+  <div class="form-group mt-3">
+    <label for="country">Country</label>
+    <select id="country" class="form-control">
+      <option value="">Select country</option>
+    </select>
+  </div>
+  <div class="form-group mt-3">
+    <label for="region">Region/District</label>
+    <select id="region" class="form-control">
+      <option value="">Select region</option>
+    </select>
+  </div>
+  <div id="region_info" class="mt-3 alert alert-info"></div>
+  <div class="form-group mt-3">
+    <label for="product">Product</label>
+    <select id="product" class="form-control">
+      <option value="">Select product</option>
+    </select>
+  </div>
+  <div class="mt-4 d-flex justify-content-end">
+    <button id="cancel_btn" class="btn btn-secondary mr-2">Cancel</button>
+    <button id="continue_btn" class="btn btn-primary">Continue</button>
+  </div>
+</div>
+
+<script src="/assets/carbon_estimation_app/js/page1.js"></script>
+
+<footer class="text-center mt-4">
+  <img src="/img/xgc_logo.jpeg" alt="XGC Software logo" height="80" />
+</footer>
+{% endblock %}

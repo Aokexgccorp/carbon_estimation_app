@@ -1,0 +1,187 @@
+{% extends "templates/web.html" %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    #summary_map {
+      height: 300px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    #coord_display {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    #results_table td, #results_table th {
+      vertical-align: middle;
+      text-align: center;
+    }
+    #pricing {
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+  </style>
+{% endblock %}
+
+{% block page_content %}
+<div class="container mt-4">
+  <h2 class="mb-4">Carbon Estimation Summary</h2>
+
+  <div id="coord_display"></div>
+  <div id="summary_map"></div>
+
+  <table class="table table-bordered" id="results_table">
+    <thead class="thead-light">
+      <tr>
+        <th>Area (ha)</th>
+        <th>AGB</th>
+        <th>CO2e</th>
+        <th>Canopy Height</th>
+        <th>NDVI</th>
+        <th>Deforestation Level</th>
+        <th>Confidence</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td id="area_ha">-</td>
+        <td id="agb">-</td>
+        <td id="co2e">-</td>
+        <td id="canopy">-</td>
+        <td id="ndvi">-</td>
+        <td id="deforestation">-</td>
+        <td id="confidence">-</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div id="pricing" class="mt-3">
+    <strong>Revenue Forecast (USD):</strong><br />
+    Low: <span id="rev_low">-</span><br />
+    Typical: <span id="rev_typical">-</span><br />
+    Premium: <span id="rev_premium">-</span>
+  </div>
+
+  <div class="mt-5">
+    <h4>Field Descriptions</h4>
+    <table class="table table-bordered table-sm">
+      <thead class="thead-light">
+        <tr>
+          <th>Header</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Area (ha)</strong></td><td>Total land area in hectares.</td></tr>
+        <tr><td><strong>AGB</strong></td><td>Above Ground Biomass in tons per hectare.</td></tr>
+        <tr><td><strong>CO₂e</strong></td><td>Total carbon dioxide equivalent in metric tons.</td></tr>
+        <tr><td><strong>Canopy Height</strong></td><td>Average height (m) of vegetation canopy.</td></tr>
+        <tr><td><strong>NDVI</strong></td><td>Vegetation index from satellite data (-1 to +1).</td></tr>
+        <tr><td><strong>Deforestation Level</strong></td><td>Degradation level: none, low, moderate, high.</td></tr>
+        <tr><td><strong>Confidence</strong></td><td>Prediction confidence (0–1).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4">
+    <a href="/" class="btn btn-secondary">Close</a>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const lat = parseFloat(urlParams.get('lat')) || 0;
+  const lon = parseFloat(urlParams.get('lon')) || 0;
+  const country = urlParams.get('country') || '';
+  const region = urlParams.get('region') || '';
+  const resultStr = urlParams.get('result');
+  const geometryStr = urlParams.get('geometry');
+  const areaHaParam = parseFloat(urlParams.get("area_ha")) || null;
+
+  const coordDisplay = document.getElementById('coord_display');
+  if (lat && lon && country && region) {
+    coordDisplay.innerHTML = `
+      📍 <strong>Location Focus:</strong> ${region}, ${country}<br>
+      Latitude: ${lat} | Longitude: ${lon}
+    `;
+  }
+
+  const map = L.map('summary_map').setView([lat, lon], 12);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri — Source: Esri, Maxar',
+    maxZoom: 20
+  }).addTo(map);
+
+  if (lat && lon) {
+    L.marker([lat, lon]).addTo(map).bindPopup(`${region}, ${country}`).openPopup();
+  }
+
+  if (resultStr) {
+    try {
+      const result = JSON.parse(decodeURIComponent(resultStr));
+
+      const agb = parseFloat(result.agb_Mg_per_ha);
+      const co2ePerHa = parseFloat(result.co2e_Mg_per_ha);
+      const totalCo2e = result.total_co2e_metric_tons !== undefined
+        ? parseFloat(result.total_co2e_metric_tons)
+        : (!isNaN(co2ePerHa) && areaHaParam ? co2ePerHa * areaHaParam : NaN);
+
+      document.getElementById("area_ha").textContent = areaHaParam !== null ? areaHaParam.toFixed(2) : 'N/A';
+      document.getElementById("agb").textContent = !isNaN(agb) ? agb.toFixed(2) : 'N/A';
+      document.getElementById("co2e").textContent = !isNaN(totalCo2e) ? totalCo2e.toFixed(2) : 'N/A';
+      document.getElementById("canopy").textContent = result.average_canopy_height ?? 'N/A';
+      document.getElementById("ndvi").textContent = result.average_ndvi ?? 'N/A';
+      document.getElementById("deforestation").textContent = result.deforestation_level ?? 'N/A';
+      document.getElementById("confidence").textContent = result.confidence !== undefined ? parseFloat(result.confidence).toFixed(2) : 'N/A';
+
+      const rev = result.revenue_forecasts_usd || {};
+      const low = parseFloat(rev.low);
+      const typical = parseFloat(rev.typical);
+      const premium = parseFloat(rev.premium);
+
+      document.getElementById("rev_low").textContent = !isNaN(low) ? low.toFixed(2) : 'N/A';
+      document.getElementById("rev_typical").textContent = !isNaN(typical) ? typical.toFixed(2) : 'N/A';
+      document.getElementById("rev_premium").textContent = !isNaN(premium) ? premium.toFixed(2) : 'N/A';
+
+      console.log("✅ Prediction loaded:", result);
+    } catch (err) {
+      console.error("❌ Failed to parse prediction result:", err);
+    }
+  }
+
+  if (geometryStr) {
+    try {
+      const geometry = JSON.parse(decodeURIComponent(geometryStr));
+      if (geometry?.type === "Polygon" && Array.isArray(geometry.coordinates)) {
+        const coords = geometry.coordinates[0];
+        const latlngs = coords.map(([lng, lat]) => [lat, lng]);
+
+        const polygon = L.polygon(latlngs, {
+          color: 'limegreen',
+          fillColor: '#5fba7d',
+          fillOpacity: 0.5
+        }).addTo(map);
+
+        map.fitBounds(polygon.getBounds());
+      }
+    } catch (e) {
+      console.error("❌ Failed to parse polygon geometry:", e);
+    }
+  }
+
+  setTimeout(() => map.invalidateSize(), 300);
+});
+</script>
+
+<footer class="text-center mt-5">
+  <img src="/img/xgc_logo.jpeg" alt="XGC Software logo" height="40" />
+</footer>
+{% endblock %}

@@ -1,7 +1,7 @@
 app_name = "carbon_estimation_app"
 app_title = "carbon_estimation_app"
 app_publisher = "XGC Corps - Akinniran O. Oke"
-app_description = "In this app, you will be able to use AI to detect the deforestration level of an area, the carbon usage, it sequestration and all the thinks it entails."
+app_description = "In this app, you will be able to use AI to detect the deforestration level of an area, the carbon usage, its sequestration and all the thinks it entails."
 app_email = "a.oke@xgccorp.com"
 app_license = "mit"
 
@@ -9,7 +9,7 @@ app_license = "mit"
 # ------------------
 
 # required_apps = []
-
+ 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
 # 	{
@@ -112,6 +112,7 @@ app_license = "mit"
 # See frappe.core.notifications.get_notification_config
 
 # notification_config = "carbon_estimation_app.notifications.get_notification_config"
+#app_include_js = "/assets/geo_fencing/js/nasa_map.js"
 
 # Permissions
 # -----------
@@ -242,3 +243,28 @@ app_license = "mit"
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+website_route_rules = [
+    {"from_route": "/carbonproject", "to_route": "page1"},
+    {"from_route": "/mapindex", "to_route": "page2"},
+    {"from_route": "/result", "to_route": "page3"},
+ {"from_route": "/draw-map-detail", "to_route": "geomap"},   
+  {"from_route": "/geocal", "to_route": "geomaparea"}, 
+    {"from_route": "/geo-results", "to_route": "geo_results"}
+]
+
+override_whitelisted_methods = {
+    "carbon_estimation_app.www.api.project.get_project_names": "carbon_estimation_app.www.api.project.get_project_names"
+}
+
+
+doc_events = {
+    "Stock Entry": {
+    }
+}
+
+fixtures = [
+    {
+        "dt": "Workspace",
+        "filters": [["name", "in", ["Carbon Project"]]]
+    }
+]

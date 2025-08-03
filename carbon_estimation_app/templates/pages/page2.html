@@ -1,0 +1,32 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw/dist/leaflet.draw.css" />
+
+<!-- Coordinate Display -->
+<div id="coord_display" class="mb-3" style="font-weight: 500; font-size: 14px;"></div>
+
+<!-- Map Container -->
+<div id="map" style="height: 600px; border-radius: 8px; border: 1px solid #ccc;"></div>
+
+<!-- Buttons -->
+<div class="mt-4">
+  <button id="cancel_btn" class="btn btn-secondary">Cancel</button>
+  <button id="next_btn" class="btn btn-primary">Next</button>
+</div>
+
+<!-- Leaflet Libraries -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw/dist/leaflet.draw.js"></script>
+<script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+
+<!-- Your Custom JS -->
+<script src="/assets/carbon_estimation_app/js/page2.js"></script>
+
+<!-- Footer -->
+<footer class="text-center mt-4">
+  <img src="/img/xgc_logo.jpeg" alt="XGC Software logo" height="40" />
+</footer>
+{% endblock %}
